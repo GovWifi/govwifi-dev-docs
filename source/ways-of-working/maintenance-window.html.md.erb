@@ -1,0 +1,72 @@
+---
+title: Maintenance Windows
+weight: 3
+last_reviewed_on: "2026-12-15"
+review_in: 8 months
+---
+
+# Maintenance Windows: An Engineer's Guide
+
+Periodically GovWifi will need to arrange a maintenance window. This is a block of time in which the team take the production system offline so we can release a disruptive, but essential improvement (For example  critical updates to the RADIUS servers or databases).
+
+**These windows are always scheduled for a Thursday evening after 7pm** (as requested by our stakeholder).
+
+## Reclaiming Time/ Time in lieu
+
+Work/life balance is important. Team members should claim any time spent on out of hours work back as leave. For example you might come in later, or leave earlier the next day, but you can also add the time to your annual leave allowance.
+
+## How to arrange a maintenance window
+
+You MUST give at least a month's notice to our stakeholder and network admins before taking GovWifi offline for maintenance. This gives organisations time to test their contingency plans and backup wifi, reducing the risk of end users being negatively impacted.
+
+It is highly recommended that you arrange a longer window of time than you think you will need (at least an hour). **It is far better, and more responsible to arrange a longer maintenance window ahead of time and avoid disruption and disappointment to our users, than it is to be overly optimistic.**
+
+1. Select a date, time and length for your maintenance window (this must be a Thursday evening after 7pm). If you need another engineer to pair with you on your release, double check that person is free to join you.
+2. Create a release plan detailing all the technical steps involved in deploying your change and share it with the team. Creating a release plan is essential, and will help you predict and correct potential problems. There are [examples of comprehensive plans](https://docs.google.com/document/d/1lV7D-57CEwMF5TzdTW_v0Yq9LNrqlWWDziD1r04PDEU/edit?tab=t.0#heading=h.82ojum9abh4r) in the [Release/Rollback plans folder of our Google Drive](https://drive.google.com/drive/folders/1pwDxur92w1Zs3PBgk8wZowPo5f8iSI_q).
+3. Talk to the Product Manager(PM). Ensure they have a good understanding of the change you need to release, the impact, and why it's necessary.
+4. Draft the communications:
+   1. Draft a message to inform all our end users that a maintenance window will be happening, including a brief summary of what is happening and why, a few sentences is fine (this message will be sent out via the [status](https://manage.statuspage.io/) page). Ask the PM to review and approve it.
+   2. Find out from the PM whether you need to send a more technically detailed message specifically to network administrators. If you do, work with them to create it. [There are some existing examples in Notify](https://www.notifications.service.gov.uk/services/d1844f74-3895-4a8b-8f75-3eb929763d16/templates/44999011-7f78-4e46-a318-2da3c3f4371b) you can use for inspiration.
+   3. The PM will inform our stakeholder (GPA) of the maintenance window, and report back any concerns. If all is well you can proceed to the next step.
+
+### At least one month before the maintenance window
+
+1. Send out communications. The PM has the final call on all user and stakeholder communications, and is in charge of pressing the final 'send' button.
+   1. Ask the PM to update [the status page](#setting-a-maintenance-window-on-the-status-page), with the date and time of the maintenance window.
+   2. If an additional message needs to be sent to network administrators via [Notify](https://www.notifications.service.gov.uk/), ask the PM to do this also using the draft you created together in first steps. [Guidance on this can be found in the team manual.](https://dev-docs.wifi.service.gov.uk/communicating-with-users.html#communicating-with-govwifi-users)
+2. Send an email to our [out-of-hours team](https://docs.google.com/document/d/1Gz8gdlOAOnZx8J9nagx9KWK_mLvPxHeLhumJQpVfyto/edit?tab=t.0#heading=h.epmphlnwxfn9) informing them of the maintenance window. Tell them not to respond to any alerts during this time.
+3. Add the maintenance window to the GovWifi team calendar, so all team members are aware.
+4. Schedule a deployment freeze on the day of the maintenance window (this reduces the chance of complications and ensures all the pipelines are clean and ready for your deployment).
+
+### The morning/afternoon of the maintenance window
+
+1. At the morning Check-in, remind everyone that you have arranged a maintenance window for today.
+2. Post a reminder message in the **#govwifi-core** slack channel.
+3. Login to the GovWifi Tools AWS account and double check ALL the deployment pipelines are clean (there should be no failed or paused deployments).
+4. Deploy your change to both staging and development. It is important to test this **ON the DAY** of the maintenance window, even if you have tested your change previously. AWS has been known to retire whole features in certain regions without notice (e.g. Lambda compute images for codebuild were retired in eu-west-2 in 2026 ). This helps reduce the possibility of anything unexpected happening. It is best to do this in the morning or early afternoon, to give yourself time to fix any last minute issues you encounter.
+5. Post a message in the **#govwifi-alerting** channel and remind our out-of-hours team that there will be maintenance this evening. Reiterate that they should ignore any alerts during this period.
+
+### During the maintenance window
+
+1. Confirm the last [smoke-test ](https://github.com/GovWifi/govwifi-smoke-tests)in production completed successfully. Then disable the smoke-tests for the duration of the maintenance window. You can do this by changing the build trigger to disabled. This ensures they do not throw false alerts whilst you are updating the system.
+2. Check the cloudwatch alerts in both the London and Ireland AWS regions and ensure nothing unusual is happening.
+3. Post a message in the **#govwifi-core** slack channel saying you are beginning your deployment ([Statuspage](https://manage.statuspage.io/) should update the main #govwifi channel automatically).
+4. Deploy your change following your [Release plan](https://drive.google.com/drive/folders/1pwDxur92w1Zs3PBgk8wZowPo5f8iSI_q) (Remember that running terraform will re-enable the smoke tests, so make sure to turn them off again until you are ready to test your change).
+5. When have finished deploying your change. Re-enable the smoke-tests and wait for two successful smoke-test runs to complete in production
+6. Update both the **#govwifi-core** and **#govwifi-alerting** slack channels, to inform everyone that your change has been deployed successfully, and that any critical alerts should be responded to as normal now the maintenance window has completed.
+7. Update status page: Mark the Maintenance as "complete" in status page if this hasn't happened automatically already.
+
+---
+
+## Setting A Maintenance Window On The Status Page
+
+You can [log into the Status page](https://manage.statuspage.io/login) with your work email account. Choose "Login With Google"
+
+Alerts from the status page are sent as emails to the GovWifi support mailbox. Notifications are sent to the **#govwifi** Slack channel.
+
+1. Make sure "GovWifi" is selected from the drop down list of organisations. On the top left.
+![Screenshot of status page](/images/manage-status01.png)
+2. Select "Incidents" from the left hand side menu, then the big blue "Schedule maintenance button"
+![Screenshot of status page](/images/manage-status02.png)
+3. Fill in the details for the maintenance window. **Note the time is in UTC! BEWARE! especially when the clocks go forward in summer and we are on BST (so 6pm UTC will actually be 7pm our time!).**
+4. Double check everything before clicking the "Schedule Now" button. Note as soon as the button is clicked, **a message will be sent out to all GovWifi users registered for the status page.**
